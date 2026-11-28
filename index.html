@@ -1,0 +1,2208 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="App Nhắn Tin" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#ff7eb3" />
+  <link id="pwaManifestLink" rel="manifest" />
+  <title>App Nhắn Tin 💖 Trò Chuyện &amp; Gọi Video Vui Nhộn</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-grad: linear-gradient(135deg, #ffe3f0 0%, #f1e6ff 52%, #fff5cc 100%);
+      --pink-pop: #ff4d94;
+      --purple-pop: #8b5cf6;
+      --yellow-pop: #facc15;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg-grad);
+      min-height: 100dvh;
+      color: #3b1946;
+      overflow-x: hidden;
+    }
+
+    .font-cute {
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+    }
+
+    /* Thanh cuộn mềm mại tông kẹo ngọt */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.45);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(244, 114, 182, 0.55);
+      border-radius: 999px;
+    }
+
+    .candy-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      border: 3px solid #ffffff;
+      box-shadow:
+        0 14px 32px rgba(219, 39, 119, 0.14),
+        0 0 0 2px rgba(251, 207, 232, 0.9);
+    }
+
+    .bubble-me {
+      background: linear-gradient(135deg, #ff5ca2 0%, #9b5de5 100%);
+      color: #ffffff;
+      border-bottom-right-radius: 6px;
+      box-shadow: 0 6px 14px rgba(155, 93, 229, 0.24);
+    }
+
+    .bubble-them {
+      background: #ffffff;
+      color: #3b1946;
+      border: 2px solid #fce7f3;
+      border-bottom-left-radius: 6px;
+      box-shadow: 0 5px 12px rgba(244, 114, 182, 0.12);
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(8px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .msg-pop {
+      animation: popIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 92, 162, 0.65); }
+      70% { transform: scale(1.04); box-shadow: 0 0 0 18px rgba(255, 92, 162, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 92, 162, 0); }
+    }
+    .call-pulse {
+      animation: pulseRing 1.6s infinite;
+    }
+  </style>
+</head>
+<body class="p-2 sm:p-4 flex items-center justify-center">
+
+  <!-- Toast thông báo nổi trong ứng dụng -->
+  <div id="toastBanner" class="fixed top-3 left-1/2 -translate-x-1/2 z-[200] pointer-events-none transition-all duration-300 opacity-0 -translate-y-5 max-w-[92vw]">
+    <div id="toastInner" class="bg-pink-600 text-white px-4 py-2.5 rounded-full shadow-xl border-2 border-yellow-200 text-xs sm:text-sm font-extrabold flex items-center gap-2">
+      <span id="toastIcon">💖</span>
+      <span id="toastText">Thông báo</span>
+    </div>
+  </div>
+
+  <!-- MÀN HÌNH 1: ĐĂNG KÝ & ĐĂNG NHẬP CÓ XÁC NHẬN MẬT KHẨU + LƯU PHIÊN -->
+  <div id="authScreen" class="w-full max-w-md candy-card rounded-[36px] p-6 sm:p-7 space-y-5 my-auto">
+    <div class="text-center space-y-1.5">
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-3xl bg-gradient-to-br from-pink-400 via-purple-400 to-amber-300 text-3xl shadow-lg border-4 border-white mx-auto">
+        💌
+      </div>
+      <h1 class="font-cute font-bold text-2xl sm:text-3xl bg-gradient-to-r from-pink-600 via-purple-600 to-amber-500 bg-clip-text text-transparent">
+        App Nhắn Tin
+      </h1>
+      <p class="text-xs sm:text-sm font-bold text-purple-500">
+        Kết nối vui nhộn • Nhắn tin • Gọi thoại &amp; Video 🌈
+      </p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2 bg-pink-100/90 p-1.5 rounded-2xl border-2 border-pink-200">
+      <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')"
+        class="py-2.5 rounded-xl font-cute font-bold text-sm bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow transition">
+        🔑 Đăng Nhập
+      </button>
+      <button type="button" id="tabRegisterBtn" onclick="switchAuthTab('register')"
+        class="py-2.5 rounded-xl font-cute font-bold text-sm text-pink-700 hover:bg-white/60 transition">
+        ✨ Đăng Ký Mới
+      </button>
+    </div>
+
+    <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+      <div>
+        <label class="block text-xs font-extrabold text-purple-800 mb-1">📱 Số điện thoại</label>
+        <input type="tel" id="authPhone" required placeholder="VD: 0912345678"
+          class="w-full px-4 py-2.5 rounded-2xl bg-white border-2 border-pink-200 focus:border-pink-500 focus:outline-none text-sm font-bold text-purple-950" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-extrabold text-purple-800 mb-1">🎀 Tên đăng nhập (Tên hiển thị)</label>
+        <input type="text" id="authUsername" required placeholder="VD: Bé Mèo Xinh"
+          class="w-full px-4 py-2.5 rounded-2xl bg-white border-2 border-pink-200 focus:border-pink-500 focus:outline-none text-sm font-bold text-purple-950" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-extrabold text-purple-800 mb-1">🔒 Mật khẩu</label>
+        <input type="password" id="authPassword" required placeholder="Nhập mật khẩu (tối thiểu 4 ký tự)"
+          class="w-full px-4 py-2.5 rounded-2xl bg-white border-2 border-pink-200 focus:border-pink-500 focus:outline-none text-sm font-bold text-purple-950" />
+      </div>
+
+      <div id="confirmPasswordGroup" class="hidden">
+        <label class="block text-xs font-extrabold text-purple-800 mb-1">✅ Xác nhận lại mật khẩu</label>
+        <input type="password" id="authConfirmPassword" placeholder="Nhập lại mật khẩu khớp ở trên"
+          class="w-full px-4 py-2.5 rounded-2xl bg-white border-2 border-purple-200 focus:border-purple-500 focus:outline-none text-sm font-bold text-purple-950" />
+      </div>
+
+      <label class="flex items-center gap-2 text-xs font-bold text-purple-700 cursor-pointer pt-0.5">
+        <input type="checkbox" id="rememberSessionChk" checked class="w-4 h-4 accent-pink-500 rounded" />
+        <span>Lưu đăng nhập để lần sau tự vào không cần nhập lại 💾</span>
+      </label>
+
+      <button type="submit" id="authSubmitBtn"
+        class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 via-purple-500 to-amber-400 text-white font-cute font-bold text-base shadow-lg shadow-pink-300/60 hover:opacity-95 active:scale-[0.98] transition">
+        🚀 ĐĂNG NHẬP NGAY
+      </button>
+    </form>
+  </div>
+
+  <!-- MÀN HÌNH 2: GIAO DIỆN CHÍNH APP NHẮN TIN -->
+  <div id="appScreen" class="hidden w-full max-w-6xl h-[95dvh] candy-card rounded-[34px] overflow-hidden grid grid-cols-1 md:grid-cols-12 relative">
+
+    <!-- CỘT TRÁI: HỒ SƠ, TÌM KIẾM BẠN BÈ, LỜI MỜI & DANH SÁCH BẠN BÈ -->
+    <aside id="sidebarPanel" class="md:col-span-5 lg:col-span-4 bg-gradient-to-b from-pink-50/95 via-purple-50/85 to-amber-50/80 border-r-2 border-pink-200/80 flex flex-col h-full overflow-hidden">
+
+      <div class="p-3.5 bg-white/85 border-b-2 border-pink-100 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="myAvatar" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-pink-400 to-purple-500 text-white font-cute font-bold text-base flex items-center justify-center shadow shrink-0 border-2 border-yellow-200">
+            NV
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h2 id="myDisplayName" class="font-cute font-bold text-sm text-purple-950 truncate">Người dùng</h2>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0" title="Đang trực tuyến"></span>
+            </div>
+            <p id="myDisplayPhone" class="text-[11px] font-bold text-pink-500 truncate">0900000000</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="openBgPushModal()" title="Cài đặt thông báo chạy nền khi khóa màn hình & thoát web"
+            class="w-9 h-9 rounded-2xl bg-purple-100 hover:bg-purple-200 text-purple-700 border border-purple-200 flex items-center justify-center text-base transition active:scale-90">
+            📲
+          </button>
+          <button type="button" onclick="enableNotificationsAndSound(true)" title="Bật thông báo & thử chuông"
+            class="w-9 h-9 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-700 border border-amber-200 flex items-center justify-center text-base transition active:scale-90">
+            🔔
+          </button>
+          <button type="button" onclick="handleLogout()" title="Đăng xuất"
+            class="px-2.5 h-9 rounded-2xl bg-rose-100 hover:bg-rose-200 text-rose-600 border border-rose-200 text-xs font-extrabold transition active:scale-90">
+            Thoát
+          </button>
+        </div>
+      </div>
+
+      <div class="p-3 bg-white/60 border-b border-pink-100">
+        <div class="relative flex items-center">
+          <span class="absolute left-3.5 text-sm pointer-events-none">🔎</span>
+          <input type="text" id="searchFriendInput" oninput="handleSearchInput()"
+            placeholder="Tìm bạn theo tên hoặc số điện thoại..."
+            class="w-full pl-9 pr-8 py-2.5 rounded-2xl bg-white border-2 border-pink-200 focus:border-purple-400 focus:outline-none text-xs sm:text-sm font-bold text-purple-950 shadow-inner" />
+          <button type="button" id="clearSearchBtn" onclick="clearSearch()"
+            class="hidden absolute right-2.5 w-6 h-6 rounded-full bg-pink-100 text-pink-600 text-xs font-black flex items-center justify-center">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-3 space-y-4">
+        <div id="searchResultsSection" class="hidden space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-xs font-black text-purple-700 uppercase tracking-wide">✨ Kết quả tìm kiếm</span>
+            <span id="searchCountBadge" class="text-[11px] font-extrabold bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full">0</span>
+          </div>
+          <div id="searchResultsList" class="space-y-2"></div>
+        </div>
+
+        <div id="incomingRequestsSection" class="hidden space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-xs font-black text-pink-600 uppercase tracking-wide">💌 Lời mời kết bạn mới</span>
+            <span id="incomingCountBadge" class="text-[11px] font-extrabold bg-pink-500 text-white px-2 py-0.5 rounded-full">0</span>
+          </div>
+          <div id="incomingRequestsList" class="space-y-2"></div>
+        </div>
+
+        <div id="outgoingRequestsSection" class="hidden space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-xs font-black text-amber-600 uppercase tracking-wide">⏳ Đang chờ đồng ý</span>
+            <span id="outgoingCountBadge" class="text-[11px] font-extrabold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">0</span>
+          </div>
+          <div id="outgoingRequestsList" class="space-y-2"></div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-xs font-black text-purple-800 uppercase tracking-wide">👯 Danh sách bạn bè</span>
+            <span id="friendsCountBadge" class="text-[11px] font-extrabold bg-white text-pink-600 border border-pink-200 px-2.5 py-0.5 rounded-full shadow-sm">0 bạn</span>
+          </div>
+          <div id="friendsListContainer" class="space-y-2">
+            <div class="text-center py-8 px-4 rounded-3xl bg-white/65 border-2 border-dashed border-pink-200 text-xs font-bold text-purple-400">
+              Chưa có bạn bè nào. Hãy gõ tên hoặc số điện thoại vào ô tìm kiếm ở trên để kết bạn nhé! 💕
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CỘT PHẢI: KHUNG TRÒ CHUYỆN THỜI GIAN THỰC -->
+    <main id="chatPanel" class="hidden md:flex md:col-span-7 lg:col-span-8 flex-col h-full bg-gradient-to-b from-white/75 via-pink-50/40 to-purple-50/50 relative overflow-hidden">
+
+      <div id="emptyChatState" class="flex-1 flex flex-col items-center justify-center p-6 text-center space-y-3">
+        <div class="w-24 h-24 rounded-[32px] bg-gradient-to-br from-pink-200 via-purple-200 to-yellow-200 flex items-center justify-center text-5xl shadow-inner border-4 border-white">
+          🧸
+        </div>
+        <h3 class="font-cute font-bold text-xl text-purple-900">Chọn một người bạn để trò chuyện!</h3>
+        <p class="text-xs sm:text-sm font-bold text-purple-500 max-w-sm">
+          Sau khi hai bạn đồng ý kết bạn, bạn có thể nhắn tin, gửi ảnh, gửi file, ghi âm và gọi thoại / gọi video trực tiếp 🎉
+        </p>
+      </div>
+
+      <div id="activeChatBox" class="hidden flex-1 flex flex-col h-full overflow-hidden">
+
+        <div class="px-3.5 py-3 bg-white/90 border-b-2 border-pink-100 flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button type="button" onclick="backToSidebarMobile()" class="md:hidden w-8 h-8 rounded-xl bg-pink-100 text-pink-600 font-black flex items-center justify-center shrink-0">
+              ←
+            </button>
+            <div id="chatPartnerAvatar" class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-300 to-pink-400 text-white font-cute font-bold text-sm flex items-center justify-center shrink-0 border-2 border-white shadow">
+              BN
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <h3 id="chatPartnerName" class="font-cute font-bold text-sm sm:text-base text-purple-950 truncate">Bạn bè</h3>
+                <span id="chatPartnerOnlineDot" class="w-2.5 h-2.5 rounded-full bg-slate-300 shrink-0"></span>
+              </div>
+              <p id="chatPartnerSub" class="text-[11px] font-bold text-purple-400 truncate">0900000000</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+            <button type="button" id="audioCallBtn" onclick="startCall('audio')" title="Gọi thoại trực tiếp"
+              class="px-2.5 h-9 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-700 border border-emerald-200 text-xs font-extrabold flex items-center gap-1 transition active:scale-90">
+              <span>📞</span>
+              <span class="hidden sm:inline">Gọi</span>
+            </button>
+            <button type="button" id="videoCallBtn" onclick="startCall('video')" title="Gọi video trực tiếp"
+              class="px-2.5 h-9 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-700 border border-sky-200 text-xs font-extrabold flex items-center gap-1 transition active:scale-90">
+              <span>📹</span>
+              <span class="hidden sm:inline">Video</span>
+            </button>
+            <button type="button" id="unfriendBtn" onclick="handleUnfriendCurrent()" title="Xóa kết bạn"
+              class="px-2.5 h-9 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-200 text-xs font-extrabold transition active:scale-90">
+              💔 Xóa bạn
+            </button>
+            <button type="button" id="blockBtn" onclick="handleToggleBlockCurrent()" title="Chặn tin nhắn"
+              class="px-2.5 h-9 rounded-2xl bg-rose-100 hover:bg-rose-200 text-rose-700 border border-rose-200 text-xs font-extrabold transition active:scale-90">
+              🚫 Chặn
+            </button>
+          </div>
+        </div>
+
+        <div id="blockNoticeBanner" class="hidden px-4 py-2.5 bg-rose-100 border-b border-rose-200 text-xs font-extrabold text-rose-700 flex items-center justify-between gap-2">
+          <span id="blockNoticeText">Bạn đã chặn người này. Không thể gửi hoặc nhận tin nhắn.</span>
+          <button type="button" id="unblockInlineBtn" onclick="handleToggleBlockCurrent()"
+            class="px-3 py-1 rounded-xl bg-rose-600 text-white text-[11px] font-black shrink-0">
+            🔓 Bỏ chặn
+          </button>
+        </div>
+
+        <div id="messagesList" class="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-3"></div>
+
+        <div class="px-3.5 py-1.5 bg-white/70 border-t border-pink-100 flex items-center gap-1.5 overflow-x-auto shrink-0">
+          <button type="button" onclick="insertEmoji('😊')" class="text-lg hover:scale-125 transition px-1">😊</button>
+          <button type="button" onclick="insertEmoji('😂')" class="text-lg hover:scale-125 transition px-1">😂</button>
+          <button type="button" onclick="insertEmoji('🥰')" class="text-lg hover:scale-125 transition px-1">🥰</button>
+          <button type="button" onclick="insertEmoji('💖')" class="text-lg hover:scale-125 transition px-1">💖</button>
+          <button type="button" onclick="insertEmoji('🎉')" class="text-lg hover:scale-125 transition px-1">🎉</button>
+          <button type="button" onclick="insertEmoji('👍')" class="text-lg hover:scale-125 transition px-1">👍</button>
+          <button type="button" onclick="insertEmoji('🌸')" class="text-lg hover:scale-125 transition px-1">🌸</button>
+          <button type="button" onclick="insertEmoji('🔥')" class="text-lg hover:scale-125 transition px-1">🔥</button>
+        </div>
+
+        <form id="messageForm" onsubmit="handleSendTextMessage(event)" class="p-3 bg-white/95 border-t-2 border-pink-100 flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <input type="file" id="imageFileInput" accept="image/*" class="hidden" onchange="handleImageSelected(event)" />
+          <input type="file" id="docFileInput" class="hidden" onchange="handleDocSelected(event)" />
+
+          <button type="button" id="pickImageBtn" onclick="document.getElementById('imageFileInput').click()" title="Gửi hình ảnh"
+            class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-pink-100 hover:bg-pink-200 text-pink-600 flex items-center justify-center text-base shrink-0 transition active:scale-90">
+            🖼️
+          </button>
+          <button type="button" id="pickDocBtn" onclick="document.getElementById('docFileInput').click()" title="Gửi tệp tin"
+            class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-purple-100 hover:bg-purple-200 text-purple-600 flex items-center justify-center text-base shrink-0 transition active:scale-90">
+            📎
+          </button>
+          <button type="button" id="voiceRecordBtn" onclick="toggleVoiceRecording()" title="Ghi âm giọng nói"
+            class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-700 flex items-center justify-center text-base shrink-0 transition active:scale-90">
+            🎤
+          </button>
+
+          <input type="text" id="messageInput" placeholder="Nhập tin nhắn dễ thương..." autocomplete="off"
+            class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-pink-50/80 border-2 border-pink-200 focus:border-purple-400 focus:bg-white focus:outline-none text-xs sm:text-sm font-bold text-purple-950" />
+
+          <button type="submit" id="sendTextBtn"
+            class="px-3.5 sm:px-4 h-10 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-500 text-white font-cute font-bold text-xs sm:text-sm shadow-md hover:opacity-95 active:scale-95 shrink-0 transition">
+            Gửi 💌
+          </button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <!-- OVERLAY CUỘC GỌI THOẠI & GỌI VIDEO TRỰC TIẾP WEBRTC -->
+  <div id="callOverlay" class="hidden fixed inset-0 z-[150] bg-purple-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-[36px] bg-gradient-to-b from-pink-500 via-purple-600 to-indigo-900 text-white p-5 sm:p-6 shadow-2xl border-4 border-pink-200/70 flex flex-col items-center justify-between gap-4 min-h-[430px] max-h-[92dvh] relative overflow-hidden">
+
+      <div id="videoStage" class="hidden w-full relative rounded-3xl overflow-hidden bg-black/60 border-2 border-white/30 aspect-[4/3]">
+        <video id="remoteVideoEl" autoplay playsinline class="w-full h-full object-cover"></video>
+        <video id="localVideoEl" autoplay playsinline muted class="w-24 h-32 object-cover rounded-2xl border-2 border-yellow-300 shadow-lg absolute bottom-2.5 right-2.5 bg-purple-950"></video>
+      </div>
+
+      <div id="audioCallStage" class="flex flex-col items-center text-center space-y-3 my-auto">
+        <div id="callAvatarCircle" class="w-24 h-24 rounded-full bg-white/20 border-4 border-yellow-200 flex items-center justify-center text-3xl font-cute font-bold call-pulse">
+          📞
+        </div>
+        <div>
+          <h3 id="callPeerName" class="font-cute font-bold text-2xl">Người bạn</h3>
+          <p id="callStatusLabel" class="text-xs sm:text-sm font-bold text-pink-100 mt-1">Đang kết nối cuộc gọi...</p>
+          <p id="callTimerLabel" class="text-xs font-extrabold text-yellow-200 mt-1 hidden">00:00</p>
+        </div>
+      </div>
+
+      <div id="incomingCallControls" class="hidden flex items-center justify-center gap-6 w-full">
+        <button type="button" onclick="rejectIncomingCall()"
+          class="px-5 py-3.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-cute font-bold text-sm shadow-lg active:scale-95 transition">
+          ❌ Từ chối
+        </button>
+        <button type="button" onclick="acceptIncomingCall()"
+          class="px-6 py-3.5 rounded-2xl bg-emerald-400 hover:bg-emerald-500 text-purple-950 font-cute font-bold text-sm shadow-lg active:scale-95 transition">
+          ✅ Nghe máy
+        </button>
+      </div>
+
+      <div id="activeCallControls" class="hidden flex items-center justify-center gap-2.5 sm:gap-3 w-full flex-wrap">
+        <button type="button" id="toggleMuteCallBtn" onclick="toggleCallMic()"
+          class="px-3.5 py-3 rounded-2xl bg-white/20 hover:bg-white/30 text-white text-xs font-extrabold transition active:scale-95">
+          🎤 Mic: Bật
+        </button>
+        <button type="button" id="toggleCamCallBtn" onclick="toggleCallCamera()"
+          class="hidden px-3.5 py-3 rounded-2xl bg-white/20 hover:bg-white/30 text-white text-xs font-extrabold transition active:scale-95">
+          📹 Cam: Bật
+        </button>
+        <button type="button" id="switchCamCallBtn" onclick="switchCallCameraFacing()"
+          class="hidden px-3.5 py-3 rounded-2xl bg-white/20 hover:bg-white/30 text-white text-xs font-extrabold transition active:scale-95">
+          🔄 Đổi Cam
+        </button>
+        <button type="button" onclick="hangUpCall(true)"
+          class="px-4 py-3 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-cute font-bold text-xs shadow-lg transition active:scale-95">
+          📴 Gác máy
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="remoteCallAudio" autoplay playsinline></audio>
+
+  <!-- MODAL CÀI ĐẶT THÔNG BÁO NỀN KHI TẮT MÀN HÌNH / THOÁT TRÌNH DUYỆT (PWA) -->
+  <div id="bgPushModal" class="hidden fixed inset-0 z-[160] bg-purple-950/70 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-[32px] border-4 border-pink-200 p-5 shadow-2xl space-y-3.5 max-h-[90dvh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-cute font-black text-lg text-pink-600">📲 Thông Báo Khi Tắt Màn Hình</h3>
+        <button type="button" onclick="closeBgPushModal()" class="w-8 h-8 rounded-full bg-pink-100 text-pink-600 font-black">✕</button>
+      </div>
+
+      <p class="text-xs font-bold text-slate-600 leading-relaxed">
+        Khi bạn <strong>không ở trong web</strong>, <strong>chuyển tab</strong> hoặc <strong>khóa/tắt màn hình điện thoại</strong>, ứng dụng dùng <strong>Service Worker</strong>, <strong>hàng đợi thông báo nền</strong>, rung máy và phát <strong>chuông báo</strong> khi có tin nhắn/cuộc gọi mới.
+      </p>
+
+      <div class="space-y-2 text-xs font-bold">
+        <div class="p-3 rounded-2xl bg-pink-50 border border-pink-200 space-y-1">
+          <p class="text-pink-700 font-extrabold">🍎 Trên iPhone (Safari):</p>
+          <p class="text-slate-600">1. Bấm nút <strong>Chia sẻ (⬆️)</strong> ở thanh dưới Safari.</p>
+          <p class="text-slate-600">2. Chọn <strong>"Thêm vào Màn hình chính"</strong> để cài App Nhắn Tin.</p>
+          <p class="text-slate-600">3. Mở từ màn hình chính rồi bấm <strong>Kích hoạt thông báo &amp; chuông</strong>.</p>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-purple-50 border border-purple-200 space-y-1">
+          <p class="text-purple-700 font-extrabold">🤖 Trên Android (Chrome):</p>
+          <p class="text-slate-600">1. Bấm dấu <strong>ba chấm (⋮)</strong> → chọn <strong>"Cài đặt ứng dụng"</strong> hoặc <strong>"Thêm vào màn hình chính"</strong>.</p>
+          <p class="text-slate-600">2. Bấm <strong>Kích hoạt thông báo &amp; chuông</strong> bên dưới và chọn <strong>Cho phép</strong>.</p>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 leading-relaxed">
+          ⚠️ <strong>Lưu ý thực tế phần cứng:</strong> Khi điện thoại <strong>tắt nguồn hoàn toàn</strong>, mọi mã JavaScript trên thiết bị đều dừng chạy. Khi <strong>khóa/tắt màn hình</strong> hoặc <strong>rời khỏi trang web</strong>, chuông &amp; thông báo nền sẽ hoạt động theo quyền trình duyệt/PWA.
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2 pt-1">
+        <button type="button" id="installPwaBtn" onclick="triggerPwaInstall()" class="hidden w-full py-3 rounded-2xl bg-amber-400 hover:bg-amber-500 text-amber-950 font-cute font-black text-xs shadow transition">
+          ⬇️ CÀI ĐẶT APP RA MÀN HÌNH CHÍNH
+        </button>
+        <button type="button" onclick="activateBackgroundPush()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-500 text-white font-cute font-black text-xs shadow-lg active:scale-95 transition">
+          🔔 KÍCH HOẠT THÔNG BÁO &amp; CHUÔNG NỀN
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGIC FIREBASE REALTIME DATABASE & TOÀN BỘ TÍNH NĂNG APP NHẮN TIN -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getDatabase, ref, set, get, update, push, onValue, onChildAdded, remove, onDisconnect } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+    import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-messaging.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCQKrsf4BGtI8-PUB1oyp5wz-OpL11MP1A",
+      authDomain: "quanlykey-f0f93.firebaseapp.com",
+      databaseURL: "https://quanlykey-f0f93-default-rtdb.firebaseio.com",
+      projectId: "quanlykey-f0f93",
+      storageBucket: "quanlykey-f0f93.firebasestorage.app",
+      messagingSenderId: "430622101392",
+      appId: "1:430622101392:web:69c5f7ade5090dbfe12d15",
+      measurementId: "G-ZER47R9MH1"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    let messaging = null;
+    try { messaging = getMessaging(app); } catch (e) {}
+
+    // --- 0. KHỞI TẠO PWA MANIFEST, SERVICE WORKER, WAKE LOCK & MEDIA SESSION ---
+    let deferredInstallPrompt = null;
+    let swRegistration = null;
+    let screenWakeLock = null;
+
+    function initPwaAndServiceWorker() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ec4899"/><stop offset="100%" stop-color="#a855f7"/></linearGradient></defs><rect width="512" height="512" rx="120" fill="url(#g)"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="260">💌</text></svg>`;
+      const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
+
+      const manifestObj = {
+        name: "App Nhắn Tin",
+        short_name: "App Nhắn Tin",
+        description: "Ứng dụng nhắn tin & gọi thoại/video thời gian thực siêu dễ thương",
+        start_url: location.href,
+        display: "standalone",
+        background_color: "#ffe4f1",
+        theme_color: "#ff7eb3",
+        icons: [
+          { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+          { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+        ]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+      document.getElementById("pwaManifestLink").href = URL.createObjectURL(manifestBlob);
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        document.getElementById("installPwaBtn")?.classList.remove("hidden");
+      });
+
+      if ("serviceWorker" in navigator) {
+        const swCode = [
+          "self.addEventListener('install', (e) => self.skipWaiting());",
+          "self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));",
+          "self.addEventListener('push', (event) => {",
+          "  let data = { title: '💌 App Nhắn Tin', body: 'Bạn có một tin nhắn mới!' };",
+          "  try {",
+          "    if (event.data) {",
+          "      const parsed = event.data.json();",
+          "      data.title = parsed.notification?.title || parsed.data?.title || data.title;",
+          "      data.body = parsed.notification?.body || parsed.data?.body || data.body;",
+          "    }",
+          "  } catch (e) { if (event.data) data.body = event.data.text(); }",
+          "  event.waitUntil(self.registration.showNotification(data.title, { body: data.body, vibrate: [250, 100, 250, 100, 300], tag: 'app_nhantin_push', renotify: true, requireInteraction: true }));",
+          "});",
+          "self.addEventListener('sync', (event) => {",
+          "  if (event.tag === 'app-nhantin-bg-sync') {",
+          "    event.waitUntil(self.registration.showNotification('💌 App Nhắn Tin', { body: 'Đang đồng bộ tin nhắn & chuông báo nền...', vibrate: [150, 80, 150], tag: 'app_nhantin_sync', renotify: true }));",
+          "  }",
+          "});",
+          "self.addEventListener('message', (event) => {",
+          "  if (event.data && event.data.type === 'SHOW_SYSTEM_NOTIF') {",
+          "    self.registration.showNotification(event.data.title, { body: event.data.body, vibrate: event.data.kind === 'call' ? [350, 120, 350, 120, 400] : [220, 80, 220], tag: event.data.kind === 'call' ? 'app_nhantin_call' : 'app_nhantin_msg', renotify: true, requireInteraction: event.data.kind === 'call' });",
+          "  }",
+          "});",
+          "self.addEventListener('notificationclick', (event) => {",
+          "  event.notification.close();",
+          "  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {",
+          "    for (const client of clientList) { if ('focus' in client) return client.focus(); }",
+          "    if (self.clients.openWindow) return self.clients.openWindow('/');",
+          "  }));",
+          "});"
+        ].join("\n");
+        const swBlob = new Blob([swCode], { type: "application/javascript" });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl).then((reg) => {
+          swRegistration = reg;
+          if ("sync" in reg) {
+            reg.sync.register("app-nhantin-bg-sync").catch(() => {});
+          }
+        }).catch(() => {});
+      }
+
+      if ("mediaSession" in navigator) {
+        try {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: "App Nhắn Tin",
+            artist: "Đang chờ tin nhắn & cuộc gọi",
+            album: "Chế độ nền"
+          });
+        } catch (e) {}
+      }
+    }
+    initPwaAndServiceWorker();
+
+    async function requestScreenWakeLock() {
+      try {
+        if ("wakeLock" in navigator && document.visibilityState === "visible" && !screenWakeLock) {
+          screenWakeLock = await navigator.wakeLock.request("screen");
+          screenWakeLock.addEventListener("release", () => { screenWakeLock = null; });
+        }
+      } catch (e) {}
+    }
+
+    window.openBgPushModal = function() {
+      document.getElementById("bgPushModal").classList.remove("hidden");
+    };
+    window.closeBgPushModal = function() {
+      document.getElementById("bgPushModal").classList.add("hidden");
+    };
+    window.triggerPwaInstall = async function() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById("installPwaBtn").classList.add("hidden");
+    };
+    window.activateBackgroundPush = async function() {
+      await enableNotificationsAndSound(true);
+      await registerFcmPushToken();
+      await requestScreenWakeLock();
+      closeBgPushModal();
+    };
+
+    async function registerFcmPushToken() {
+      if (!messaging || !state.currentUser || !("Notification" in window)) return;
+      if (Notification.permission !== "granted") return;
+      try {
+        const token = await getToken(messaging, { serviceWorkerRegistration: swRegistration || undefined });
+        if (token) {
+          await set(ref(db, `app_nhantin_push_tokens/${state.currentUser.uid}`), {
+            token,
+            updatedAt: Date.now()
+          });
+        }
+      } catch (e) {}
+    }
+
+    if (messaging) {
+      try {
+        onMessage(messaging, (payload) => {
+          const title = payload?.notification?.title || "💌 App Nhắn Tin";
+          const body = payload?.notification?.body || "Bạn có thông báo mới!";
+          notifyPhoneWithSound(title, body, "message");
+        });
+      } catch (e) {}
+    }
+
+    const SESSION_STORAGE_KEY = "app_nhan_tin_saved_user_v1";
+    const BG_ALERTS_STORAGE_KEY = "app_nhan_tin_bg_alerts_v1";
+
+    function loadSavedBgAlerts() {
+      try {
+        const raw = localStorage.getItem(BG_ALERTS_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveBgAlertsToStorage(list) {
+      try {
+        localStorage.setItem(BG_ALERTS_STORAGE_KEY, JSON.stringify(list.slice(-30)));
+      } catch (e) {}
+    }
+
+    function normalizePhone(phone) {
+      return (phone || "").replace(/\D/g, "");
+    }
+    function phoneToUid(phone) {
+      const digits = normalizePhone(phone);
+      return digits ? "u_" + digits : "";
+    }
+    function makeChatId(uidA, uidB) {
+      return [uidA, uidB].sort().join("__");
+    }
+    function getAvatarInitials(name) {
+      const clean = (name || "U").trim();
+      const parts = clean.split(/\s+/);
+      if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      return clean.slice(0, 2).toUpperCase();
+    }
+    async function hashPassword(plain) {
+      const enc = new TextEncoder().encode(plain);
+      const buf = await crypto.subtle.digest("SHA-256", enc);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    const state = {
+      authMode: "login",
+      currentUser: null,
+      allUsersMap: new Map(),
+      friendsMap: new Map(),
+      blockedByMe: new Set(),
+      blockedMe: new Set(),
+      incomingReqsMap: new Map(),
+      outgoingReqsMap: new Map(),
+      activeChatUid: null,
+      messagesUnsub: null,
+      unsubs: [],
+      audioCtx: null,
+      mediaRecorder: null,
+      audioChunks: [],
+      isRecordingVoice: false,
+      call: {
+        active: false,
+        callId: null,
+        peerUid: null,
+        peerName: "",
+        kind: "audio",
+        facingMode: "user",
+        isCaller: false,
+        pc: null,
+        localStream: null,
+        iceQueue: [],
+        pendingOffer: null,
+        callRefUnsub: null,
+        iceUnsub: null,
+        timerInterval: null,
+        seconds: 0,
+        micEnabled: true,
+        camEnabled: true
+      },
+      lastAlertTimestamp: Date.now(),
+      backgroundAlerts: loadSavedBgAlerts(),
+      notifiedMsgIds: new Set(),
+      notifiedCallIds: new Set()
+    };
+
+    // --- 1. ÂM THANH CHUÔNG BÁO & THÔNG BÁO ĐIỆN THOẠI ---
+    function playChimeSound(type = "message") {
+      try {
+        if (!state.audioCtx) {
+          state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (state.audioCtx.state === "suspended") {
+          state.audioCtx.resume().catch(() => {});
+        }
+        const now = state.audioCtx.currentTime;
+        const notes = type === "call"
+          ? [880, 1174.66, 880, 1174.66, 1318.51]
+          : [783.99, 1046.5, 1318.51];
+
+        notes.forEach((freq, idx) => {
+          const osc = state.audioCtx.createOscillator();
+          const gain = state.audioCtx.createGain();
+          osc.type = type === "call" ? "triangle" : "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+          gain.gain.setValueAtTime(0.24, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.25);
+          osc.connect(gain);
+          gain.connect(state.audioCtx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.26);
+        });
+      } catch (e) {}
+    }
+
+    window.enableNotificationsAndSound = async function(manualClick = false) {
+      playChimeSound("message");
+      if (!("Notification" in window)) {
+        if (manualClick) showToast("Đã bật chuông báo tin nhắn trong ứng dụng 🔔", "success");
+        return;
+      }
+      if (Notification.permission === "default") {
+        const perm = await Notification.requestPermission();
+        if (perm === "granted") {
+          await registerFcmPushToken();
+          showToast("Đã bật thông báo điện thoại kèm chuông báo 🔔", "success");
+        }
+      } else if (Notification.permission === "granted") {
+        await registerFcmPushToken();
+        if (manualClick) showToast("Chuông báo & thông báo nền điện thoại đang bật 🔔", "success");
+      } else if (Notification.permission === "denied" && manualClick) {
+        showToast("Bạn đã tắt thông báo trong cài đặt trình duyệt.", "error");
+      }
+    };
+
+    function flushBackgroundAlertsIfReturned() {
+      if (document.visibilityState === "visible") {
+        requestScreenWakeLock();
+        if (state.backgroundAlerts.length > 0) {
+          const latest = state.backgroundAlerts[state.backgroundAlerts.length - 1];
+          playChimeSound(latest.kind === "call" ? "call" : "message");
+          showToast(`${latest.title}: ${latest.body}`, latest.kind === "call" ? "call" : "info");
+          state.backgroundAlerts = [];
+          saveBgAlertsToStorage([]);
+        }
+      }
+    }
+    document.addEventListener("visibilitychange", flushBackgroundAlertsIfReturned);
+
+    function notifyPhoneWithSound(title, body, kind = "message") {
+      playChimeSound(kind);
+      if (navigator.vibrate) {
+        navigator.vibrate(kind === "call" ? [350, 120, 350, 120, 350] : [200, 80, 200]);
+      }
+      if (document.visibilityState !== "visible" || document.hidden) {
+        state.backgroundAlerts.push({ title, body, kind, ts: Date.now() });
+        saveBgAlertsToStorage(state.backgroundAlerts);
+      }
+      if ("Notification" in window && Notification.permission === "granted") {
+        if (swRegistration && swRegistration.active) {
+          swRegistration.active.postMessage({
+            type: "SHOW_SYSTEM_NOTIF",
+            title,
+            body,
+            kind
+          });
+        } else {
+          try {
+            new Notification(title, {
+              body,
+              tag: kind === "call" ? "app_nhantin_call" : "app_nhantin_msg",
+              renotify: true
+            });
+          } catch (e) {}
+        }
+      }
+    }
+
+    function showToast(message, type = "info") {
+      const banner = document.getElementById("toastBanner");
+      const inner = document.getElementById("toastInner");
+      const icon = document.getElementById("toastIcon");
+      const text = document.getElementById("toastText");
+
+      text.textContent = message;
+      if (type === "error") {
+        inner.className = "bg-rose-600 text-white px-4 py-2.5 rounded-full shadow-xl border-2 border-rose-200 text-xs sm:text-sm font-extrabold flex items-center gap-2";
+        icon.textContent = "⚠️";
+      } else if (type === "success") {
+        inner.className = "bg-emerald-600 text-white px-4 py-2.5 rounded-full shadow-xl border-2 border-emerald-200 text-xs sm:text-sm font-extrabold flex items-center gap-2";
+        icon.textContent = "🎉";
+      } else if (type === "call") {
+        inner.className = "bg-purple-700 text-white px-4 py-2.5 rounded-full shadow-xl border-2 border-yellow-200 text-xs sm:text-sm font-extrabold flex items-center gap-2";
+        icon.textContent = "📞";
+      } else {
+        inner.className = "bg-pink-600 text-white px-4 py-2.5 rounded-full shadow-xl border-2 border-yellow-200 text-xs sm:text-sm font-extrabold flex items-center gap-2";
+        icon.textContent = "💌";
+      }
+
+      banner.classList.remove("opacity-0", "-translate-y-5");
+      banner.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        banner.classList.remove("opacity-100", "translate-y-0");
+        banner.classList.add("opacity-0", "-translate-y-5");
+      }, 3200);
+    }
+
+    // --- 2. ĐĂNG KÝ / ĐĂNG NHẬP & LƯU PHIÊN TỰ ĐỘNG ---
+    window.switchAuthTab = function(mode) {
+      state.authMode = mode;
+      const loginBtn = document.getElementById("tabLoginBtn");
+      const regBtn = document.getElementById("tabRegisterBtn");
+      const confirmGroup = document.getElementById("confirmPasswordGroup");
+      const confirmInput = document.getElementById("authConfirmPassword");
+      const submitBtn = document.getElementById("authSubmitBtn");
+
+      if (mode === "register") {
+        regBtn.className = "py-2.5 rounded-xl font-cute font-bold text-sm bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow transition";
+        loginBtn.className = "py-2.5 rounded-xl font-cute font-bold text-sm text-pink-700 hover:bg-white/60 transition";
+        confirmGroup.classList.remove("hidden");
+        confirmInput.required = true;
+        submitBtn.textContent = "✨ TẠO TÀI KHOẢN & VÀO APP";
+      } else {
+        loginBtn.className = "py-2.5 rounded-xl font-cute font-bold text-sm bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow transition";
+        regBtn.className = "py-2.5 rounded-xl font-cute font-bold text-sm text-pink-700 hover:bg-white/60 transition";
+        confirmGroup.classList.add("hidden");
+        confirmInput.required = false;
+        submitBtn.textContent = "🚀 ĐĂNG NHẬP NGAY";
+      }
+    };
+
+    window.handleAuthSubmit = async function(e) {
+      e.preventDefault();
+      const rawPhone = document.getElementById("authPhone").value.trim();
+      const cleanPhone = normalizePhone(rawPhone);
+      const username = document.getElementById("authUsername").value.trim();
+      const password = document.getElementById("authPassword").value;
+      const confirmPass = document.getElementById("authConfirmPassword").value;
+      const remember = document.getElementById("rememberSessionChk").checked;
+
+      if (cleanPhone.length < 8) {
+        return showToast("Vui lòng nhập số điện thoại hợp lệ (ít nhất 8 số)!", "error");
+      }
+      if (username.length < 2) {
+        return showToast("Vui lòng nhập tên đăng nhập ít nhất 2 ký tự!", "error");
+      }
+      if (password.length < 4) {
+        return showToast("Mật khẩu cần tối thiểu 4 ký tự!", "error");
+      }
+      if (state.authMode === "register" && password !== confirmPass) {
+        return showToast("Mật khẩu và xác nhận lại mật khẩu không khớp!", "error");
+      }
+
+      const uid = phoneToUid(cleanPhone);
+      const passHash = await hashPassword(password);
+      const userRef = ref(db, `app_nhantin_users/${uid}`);
+
+      try {
+        const snap = await get(userRef);
+        if (state.authMode === "register") {
+          if (snap.exists()) {
+            return showToast("Số điện thoại này đã đăng ký! Hãy chuyển sang tab Đăng Nhập.", "error");
+          }
+          const newUser = {
+            uid,
+            phone: cleanPhone,
+            username,
+            passHash,
+            createdAt: Date.now(),
+            online: true,
+            lastSeen: Date.now()
+          };
+          await set(userRef, newUser);
+          if (remember) localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ uid, phone: cleanPhone }));
+          await enableNotificationsAndSound(false);
+          enterMainApp(newUser);
+          showToast(`Chào mừng ${username} đến với App Nhắn Tin!`, "success");
+        } else {
+          if (!snap.exists()) {
+            return showToast("Tài khoản chưa tồn tại! Hãy bấm tab Đăng Ký Mới nhé.", "error");
+          }
+          const existing = snap.val();
+          if (existing.passHash && existing.passHash !== passHash) {
+            return showToast("Mật khẩu không chính xác!", "error");
+          }
+          const updatedUser = {
+            ...existing,
+            uid,
+            phone: cleanPhone,
+            username: username || existing.username,
+            passHash: existing.passHash || passHash,
+            online: true,
+            lastSeen: Date.now()
+          };
+          await update(userRef, {
+            username: updatedUser.username,
+            passHash: updatedUser.passHash,
+            online: true,
+            lastSeen: Date.now()
+          });
+          if (remember) localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ uid, phone: cleanPhone }));
+          await enableNotificationsAndSound(false);
+          enterMainApp(updatedUser);
+          showToast(`Mừng ${updatedUser.username} quay trở lại! 💖`, "success");
+        }
+      } catch (err) {
+        console.error(err);
+        showToast("Lỗi kết nối Firebase! Kiểm tra Rules Realtime Database (.read/.write: true).", "error");
+      }
+    };
+
+    window.handleLogout = async function() {
+      if (state.currentUser) {
+        try {
+          await update(ref(db, `app_nhantin_users/${state.currentUser.uid}`), {
+            online: false,
+            lastSeen: Date.now()
+          });
+        } catch (e) {}
+      }
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+      state.unsubs.forEach(u => typeof u === "function" && u());
+      state.unsubs = [];
+      if (state.messagesUnsub) state.messagesUnsub();
+      state.currentUser = null;
+      state.activeChatUid = null;
+
+      document.getElementById("appScreen").classList.add("hidden");
+      document.getElementById("authScreen").classList.remove("hidden");
+      showToast("Đã đăng xuất khỏi thiết bị này 👋", "info");
+    };
+
+    async function tryAutoLoginSavedSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (!saved || !saved.uid) return;
+        const snap = await get(ref(db, `app_nhantin_users/${saved.uid}`));
+        if (snap.exists()) {
+          const userData = { ...snap.val(), uid: saved.uid };
+          await update(ref(db, `app_nhantin_users/${saved.uid}`), { online: true, lastSeen: Date.now() });
+          enterMainApp(userData);
+        }
+      } catch (e) {}
+    }
+    tryAutoLoginSavedSession();
+
+    // --- 3. VÀO GIAO DIỆN CHÍNH & LẮNG NGHE DỮ LIỆU THỜI GIAN THỰC ---
+    function enterMainApp(user) {
+      state.currentUser = user;
+      state.lastAlertTimestamp = Date.now();
+      state.notifiedMsgIds.clear();
+      state.notifiedCallIds.clear();
+
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+
+      document.getElementById("myAvatar").textContent = getAvatarInitials(user.username);
+      document.getElementById("myDisplayName").textContent = user.username;
+      document.getElementById("myDisplayPhone").textContent = user.phone;
+
+      registerFcmPushToken();
+      requestScreenWakeLock();
+
+      const myUserRef = ref(db, `app_nhantin_users/${user.uid}`);
+      onDisconnect(myUserRef).update({ online: false, lastSeen: Date.now() });
+
+      const usersUnsub = onValue(ref(db, "app_nhantin_users"), (snap) => {
+        const nextMap = new Map();
+        if (snap.exists()) {
+          snap.forEach((child) => {
+            const val = child.val() || {};
+            const canonUid = phoneToUid(val.phone) || child.key;
+            if (!canonUid || canonUid === user.uid) return;
+            const prev = nextMap.get(canonUid);
+            if (!prev || (val.lastSeen || 0) >= (prev.lastSeen || 0)) {
+              nextMap.set(canonUid, {
+                uid: canonUid,
+                phone: normalizePhone(val.phone) || prev?.phone || "",
+                username: val.username || prev?.username || "Người dùng",
+                online: !!val.online,
+                lastSeen: val.lastSeen || 0
+              });
+            }
+          });
+        }
+        state.allUsersMap = nextMap;
+        renderSearchResults();
+        renderFriendsList();
+        updateActiveChatHeaderStatus();
+      });
+
+      const friendsUnsub = onValue(ref(db, `app_nhantin_friends/${user.uid}`), (snap) => {
+        const nextFriends = new Map();
+        if (snap.exists()) {
+          snap.forEach((child) => {
+            const val = child.val() || {};
+            const friendUid = phoneToUid(val.phone) || child.key;
+            if (!friendUid || friendUid === user.uid) return;
+            const liveUser = state.allUsersMap.get(friendUid);
+            nextFriends.set(friendUid, {
+              uid: friendUid,
+              phone: liveUser?.phone || normalizePhone(val.phone) || "",
+              username: liveUser?.username || val.username || "Bạn bè",
+              online: liveUser ? liveUser.online : false,
+              addedAt: val.addedAt || 0
+            });
+          });
+        }
+        state.friendsMap = nextFriends;
+        renderFriendsList();
+        renderSearchResults();
+
+        if (state.activeChatUid && !state.friendsMap.has(state.activeChatUid)) {
+          closeActiveChat("Người này không còn trong danh sách bạn bè của bạn.");
+        }
+      });
+
+      const incomingUnsub = onValue(ref(db, `app_nhantin_friend_requests/${user.uid}`), (snap) => {
+        const nextIn = new Map();
+        if (snap.exists()) {
+          snap.forEach((child) => {
+            const val = child.val() || {};
+            const senderUid = phoneToUid(val.fromPhone) || val.fromUid || child.key;
+            if (!senderUid || senderUid === user.uid || val.status !== "pending") return;
+            if (!nextIn.has(senderUid)) {
+              nextIn.set(senderUid, {
+                fromUid: senderUid,
+                fromPhone: normalizePhone(val.fromPhone) || "",
+                fromName: val.fromName || state.allUsersMap.get(senderUid)?.username || "Người dùng",
+                createdAt: val.createdAt || Date.now()
+              });
+            }
+          });
+        }
+        state.incomingReqsMap = nextIn;
+        renderIncomingRequests();
+        renderSearchResults();
+      });
+
+      const outgoingUnsub = onValue(ref(db, `app_nhantin_sent_requests/${user.uid}`), (snap) => {
+        const nextOut = new Map();
+        if (snap.exists()) {
+          snap.forEach((child) => {
+            const val = child.val() || {};
+            const targetUid = phoneToUid(val.toPhone) || val.toUid || child.key;
+            if (!targetUid || targetUid === user.uid) return;
+            nextOut.set(targetUid, {
+              toUid: targetUid,
+              toPhone: normalizePhone(val.toPhone) || "",
+              toName: val.toName || state.allUsersMap.get(targetUid)?.username || "Người dùng",
+              status: val.status || "pending"
+            });
+          });
+        }
+        state.outgoingReqsMap = nextOut;
+        renderOutgoingRequests();
+        renderSearchResults();
+      });
+
+      const blockedByMeUnsub = onValue(ref(db, `app_nhantin_blocks/${user.uid}`), (snap) => {
+        const setBlocked = new Set();
+        if (snap.exists()) {
+          snap.forEach((child) => {
+            if (child.val()) setBlocked.add(phoneToUid(child.key) || child.key);
+          });
+        }
+        state.blockedByMe = setBlocked;
+        updateBlockBannerUI();
+        renderFriendsList();
+        renderSearchResults();
+      });
+
+      const blockedMeUnsub = onValue(ref(db, "app_nhantin_blocks"), (snap) => {
+        const setBlockedMe = new Set();
+        if (snap.exists()) {
+          snap.forEach((blockerSnap) => {
+            const blockerUid = phoneToUid(blockerSnap.key) || blockerSnap.key;
+            if (blockerUid && blockerUid !== user.uid && blockerSnap.child(user.uid).val()) {
+              setBlockedMe.add(blockerUid);
+            }
+          });
+        }
+        state.blockedMe = setBlockedMe;
+        updateBlockBannerUI();
+        renderFriendsList();
+      });
+
+      const globalInboxUnsub = onChildAdded(ref(db, `app_nhantin_inbox_alerts/${user.uid}`), async (snap) => {
+        const alertItem = snap.val();
+        if (!alertItem) return;
+        const alertKey = snap.key;
+        if (state.notifiedMsgIds.has(alertKey)) return;
+        state.notifiedMsgIds.add(alertKey);
+
+        const senderUid = phoneToUid(alertItem.fromUid) || alertItem.fromUid;
+        if (!senderUid || senderUid === user.uid) return;
+        if (state.blockedByMe.has(senderUid) || state.blockedMe.has(senderUid)) return;
+        if ((alertItem.createdAt || 0) < state.lastAlertTimestamp - 2000) return;
+
+        const isViewingSameChat = state.activeChatUid === senderUid && document.visibilityState === "visible" && !document.hidden;
+        if (!isViewingSameChat) {
+          notifyPhoneWithSound(
+            `💌 Tin nhắn từ ${alertItem.fromName || "Bạn bè"}`,
+            alertItem.preview || "Đã gửi cho bạn một tin nhắn mới!",
+            "message"
+          );
+          if (document.visibilityState === "visible") {
+            showToast(`${alertItem.fromName}: ${alertItem.preview}`, "info");
+          }
+        }
+        remove(ref(db, `app_nhantin_inbox_alerts/${user.uid}/${alertKey}`)).catch(() => {});
+      });
+
+      const incomingCallUnsub = onValue(ref(db, `app_nhantin_calls_incoming/${user.uid}`), (snap) => {
+        if (!snap.exists()) {
+          // Chỉ dọn dẹp khi bên gọi hủy trước khi mình bấm nghe máy
+          if (!state.call.isCaller && state.call.active && !state.call.accepted) {
+            cleanupCallResources(false);
+          }
+          return;
+        }
+        const callData = snap.val();
+        if (!callData || callData.status !== "ringing") return;
+        const callerUid = phoneToUid(callData.fromUid) || callData.fromUid;
+        if (state.blockedByMe.has(callerUid) || state.blockedMe.has(callerUid)) {
+          remove(ref(db, `app_nhantin_calls_incoming/${user.uid}`)).catch(() => {});
+          return;
+        }
+
+        if (!state.call.active && callData.callId && !state.notifiedCallIds.has(callData.callId)) {
+          state.notifiedCallIds.add(callData.callId);
+          showIncomingCallUI(callData);
+          notifyPhoneWithSound(
+            callData.kind === "video" ? `📹 Cuộc gọi video từ ${callData.fromName}` : `📞 Cuộc gọi thoại từ ${callData.fromName}`,
+            "Nhấn để nghe máy ngay!",
+            "call"
+          );
+        }
+      });
+
+      state.unsubs.push(
+        usersUnsub,
+        friendsUnsub,
+        incomingUnsub,
+        outgoingUnsub,
+        blockedByMeUnsub,
+        blockedMeUnsub,
+        globalInboxUnsub,
+        incomingCallUnsub
+      );
+    }
+
+    // --- 4. TÌM KIẾM BẠN BÈ & KẾT BẠN KHÔNG GIỚI HẠN ---
+    window.handleSearchInput = function() {
+      const q = document.getElementById("searchFriendInput").value.trim();
+      document.getElementById("clearSearchBtn").classList.toggle("hidden", q.length === 0);
+      renderSearchResults();
+    };
+
+    window.clearSearch = function() {
+      document.getElementById("searchFriendInput").value = "";
+      document.getElementById("clearSearchBtn").classList.add("hidden");
+      renderSearchResults();
+    };
+
+    function renderSearchResults() {
+      const rawQuery = document.getElementById("searchFriendInput").value.trim();
+      const section = document.getElementById("searchResultsSection");
+      const listEl = document.getElementById("searchResultsList");
+      const badgeEl = document.getElementById("searchCountBadge");
+
+      if (!rawQuery) {
+        section.classList.add("hidden");
+        listEl.innerHTML = "";
+        return;
+      }
+
+      const qLower = rawQuery.toLowerCase();
+      const qDigits = normalizePhone(rawQuery);
+
+      const matches = [];
+      state.allUsersMap.forEach((u) => {
+        if (!state.currentUser || u.uid === state.currentUser.uid) return;
+        const nameMatch = (u.username || "").toLowerCase().includes(qLower);
+        const phoneMatch = qDigits.length > 0 && (u.phone || "").includes(qDigits);
+        if (nameMatch || phoneMatch) {
+          matches.push(u);
+        }
+      });
+
+      section.classList.remove("hidden");
+      badgeEl.textContent = String(matches.length);
+
+      if (matches.length === 0) {
+        listEl.innerHTML = `<div class="p-3 rounded-2xl bg-white/80 text-xs font-bold text-purple-400 text-center">Không tìm thấy ai khớp "${escapeHtml(rawQuery)}"</div>`;
+        return;
+      }
+
+      listEl.innerHTML = matches.map((u) => {
+        const isFriend = state.friendsMap.has(u.uid);
+        const isBlockedByMe = state.blockedByMe.has(u.uid);
+        const isPendingOut = state.outgoingReqsMap.has(u.uid);
+        const isPendingIn = state.incomingReqsMap.has(u.uid);
+
+        let actionHtml = "";
+        if (isBlockedByMe) {
+          actionHtml = `<button type="button" onclick="unblockUserByUid('${u.uid}')" class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-[11px] font-black">🔓 Bỏ chặn</button>`;
+        } else if (isFriend) {
+          actionHtml = `<button type="button" onclick="openChatWith('${u.uid}')" class="px-3 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[11px] font-black">💬 Nhắn tin</button>`;
+        } else if (isPendingIn) {
+          actionHtml = `<button type="button" onclick="acceptFriendRequest('${u.uid}')" class="px-3 py-1.5 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-[11px] font-black">✅ Đồng ý</button>`;
+        } else if (isPendingOut) {
+          actionHtml = `<span class="px-2.5 py-1.5 rounded-xl bg-amber-100 text-amber-800 text-[11px] font-extrabold">⏳ Chờ đồng ý</span>`;
+        } else {
+          actionHtml = `<button type="button" onclick="sendFriendRequest('${u.uid}')" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-pink-500 to-purple-500 text-white text-[11px] font-black shadow active:scale-95 transition">➕ Kết bạn</button>`;
+        }
+
+        return `
+          <div class="p-2.5 rounded-2xl bg-white border-2 border-pink-100 flex items-center justify-between gap-2 shadow-sm">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-300 to-purple-400 text-white font-cute font-bold text-xs flex items-center justify-center shrink-0">
+                ${getAvatarInitials(u.username)}
+              </div>
+              <div class="min-w-0">
+                <p class="font-extrabold text-xs sm:text-sm text-purple-950 truncate">${escapeHtml(u.username)}</p>
+                <p class="text-[11px] font-bold text-pink-500 truncate">${escapeHtml(u.phone)}</p>
+              </div>
+            </div>
+            <div class="shrink-0">${actionHtml}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.sendFriendRequest = async function(targetUid) {
+      if (!state.currentUser || targetUid === state.currentUser.uid) return;
+      if (state.blockedByMe.has(targetUid) || state.blockedMe.has(targetUid)) {
+        return showToast("Không thể gửi lời mời kết bạn do trạng thái chặn.", "error");
+      }
+      if (state.friendsMap.has(targetUid)) {
+        return openChatWith(targetUid);
+      }
+
+      const targetUser = state.allUsersMap.get(targetUid);
+      if (!targetUser) return showToast("Không tìm thấy người dùng này.", "error");
+
+      try {
+        await set(ref(db, `app_nhantin_friend_requests/${targetUid}/${state.currentUser.uid}`), {
+          fromUid: state.currentUser.uid,
+          fromPhone: state.currentUser.phone,
+          fromName: state.currentUser.username,
+          status: "pending",
+          createdAt: Date.now()
+        });
+
+        await set(ref(db, `app_nhantin_sent_requests/${state.currentUser.uid}/${targetUid}`), {
+          toUid: targetUid,
+          toPhone: targetUser.phone,
+          toName: targetUser.username,
+          status: "pending",
+          createdAt: Date.now()
+        });
+
+        showToast(`Đã gửi lời mời kết bạn tới ${targetUser.username}! Chờ đồng ý nhé 💌`, "success");
+      } catch (e) {
+        showToast("Không gửi được lời mời kết bạn.", "error");
+      }
+    };
+
+    window.acceptFriendRequest = async function(requesterUid) {
+      if (!state.currentUser) return;
+      const reqInfo = state.incomingReqsMap.get(requesterUid);
+      const liveRequester = state.allUsersMap.get(requesterUid);
+      const requesterName = liveRequester?.username || reqInfo?.fromName || "Bạn bè";
+      const requesterPhone = liveRequester?.phone || reqInfo?.fromPhone || "";
+
+      try {
+        await set(ref(db, `app_nhantin_friends/${state.currentUser.uid}/${requesterUid}`), {
+          uid: requesterUid,
+          phone: requesterPhone,
+          username: requesterName,
+          addedAt: Date.now()
+        });
+
+        await set(ref(db, `app_nhantin_friends/${requesterUid}/${state.currentUser.uid}`), {
+          uid: state.currentUser.uid,
+          phone: state.currentUser.phone,
+          username: state.currentUser.username,
+          addedAt: Date.now()
+        });
+
+        await remove(ref(db, `app_nhantin_friend_requests/${state.currentUser.uid}/${requesterUid}`));
+        await remove(ref(db, `app_nhantin_sent_requests/${requesterUid}/${state.currentUser.uid}`));
+
+        showToast(`Hai bạn đã là bạn bè! Bắt đầu nhắn tin với ${requesterName} 🎉`, "success");
+        openChatWith(requesterUid);
+      } catch (e) {
+        showToast("Lỗi khi đồng ý kết bạn.", "error");
+      }
+    };
+
+    window.declineFriendRequest = async function(requesterUid) {
+      if (!state.currentUser) return;
+      try {
+        await remove(ref(db, `app_nhantin_friend_requests/${state.currentUser.uid}/${requesterUid}`));
+        await remove(ref(db, `app_nhantin_sent_requests/${requesterUid}/${state.currentUser.uid}`));
+        showToast("Đã từ chối lời mời kết bạn.", "info");
+      } catch (e) {}
+    };
+
+    function renderIncomingRequests() {
+      const section = document.getElementById("incomingRequestsSection");
+      const listEl = document.getElementById("incomingRequestsList");
+      const badgeEl = document.getElementById("incomingCountBadge");
+
+      const items = Array.from(state.incomingReqsMap.values());
+      badgeEl.textContent = String(items.length);
+      if (items.length === 0) {
+        section.classList.add("hidden");
+        listEl.innerHTML = "";
+        return;
+      }
+
+      section.classList.remove("hidden");
+      listEl.innerHTML = items.map((r) => `
+        <div class="p-2.5 rounded-2xl bg-white border-2 border-pink-200 flex items-center justify-between gap-2 shadow-sm">
+          <div class="min-w-0">
+            <p class="font-extrabold text-xs sm:text-sm text-purple-950 truncate">${escapeHtml(r.fromName)}</p>
+            <p class="text-[11px] font-bold text-pink-500 truncate">${escapeHtml(r.fromPhone)} • Muốn kết bạn</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="acceptFriendRequest('${r.fromUid}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-[11px] font-black">
+              Đồng ý
+            </button>
+            <button type="button" onclick="declineFriendRequest('${r.fromUid}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-black">
+              Từ chối
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderOutgoingRequests() {
+      const section = document.getElementById("outgoingRequestsSection");
+      const listEl = document.getElementById("outgoingRequestsList");
+      const badgeEl = document.getElementById("outgoingCountBadge");
+
+      const items = Array.from(state.outgoingReqsMap.values());
+      badgeEl.textContent = String(items.length);
+      if (items.length === 0) {
+        section.classList.add("hidden");
+        listEl.innerHTML = "";
+        return;
+      }
+
+      section.classList.remove("hidden");
+      listEl.innerHTML = items.map((r) => `
+        <div class="p-2.5 rounded-2xl bg-amber-50/90 border border-amber-200 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="font-extrabold text-xs text-purple-950 truncate">${escapeHtml(r.toName)}</p>
+            <p class="text-[10px] font-bold text-amber-700 truncate">${escapeHtml(r.toPhone)} • Đang chờ đối phương đồng ý</p>
+          </div>
+          <span class="text-[10px] font-black bg-amber-200/80 text-amber-900 px-2 py-1 rounded-full shrink-0">Chờ duyệt</span>
+        </div>
+      `).join("");
+    }
+
+    function renderFriendsList() {
+      const container = document.getElementById("friendsListContainer");
+      const badge = document.getElementById("friendsCountBadge");
+
+      const visibleFriends = Array.from(state.friendsMap.values()).filter(f => !state.blockedByMe.has(f.uid));
+      badge.textContent = `${visibleFriends.length} bạn`;
+
+      if (visibleFriends.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 px-4 rounded-3xl bg-white/65 border-2 border-dashed border-pink-200 text-xs font-bold text-purple-400">
+            Chưa có bạn bè nào hiển thị. Hãy tìm kiếm theo tên hoặc số điện thoại để kết bạn nhé! 💕
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = visibleFriends.map((f) => {
+        const isSelected = state.activeChatUid === f.uid;
+        return `
+          <button type="button" onclick="openChatWith('${f.uid}')"
+            class="w-full text-left p-2.5 rounded-2xl border-2 transition flex items-center justify-between gap-2.5 ${
+              isSelected
+                ? "bg-gradient-to-r from-pink-500 to-purple-500 text-white border-white shadow-md"
+                : "bg-white/90 hover:bg-white text-purple-950 border-pink-100 shadow-sm"
+            }">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="relative shrink-0">
+                <div class="w-11 h-11 rounded-2xl ${isSelected ? "bg-white/25 text-white" : "bg-gradient-to-br from-pink-300 to-purple-400 text-white"} font-cute font-bold text-sm flex items-center justify-center border-2 border-white">
+                  ${getAvatarInitials(f.username)}
+                </div>
+                <span class="w-3 h-3 rounded-full border-2 border-white ${f.online ? "bg-emerald-400" : "bg-slate-300"} absolute -bottom-0.5 -right-0.5"></span>
+              </div>
+              <div class="min-w-0">
+                <p class="font-extrabold text-xs sm:text-sm truncate">${escapeHtml(f.username)}</p>
+                <p class="text-[11px] font-bold truncate ${isSelected ? "text-pink-100" : "text-purple-400"}">
+                  ${f.online ? "🟢 Đang trực tuyến" : "⚪ " + escapeHtml(f.phone)}
+                </p>
+              </div>
+            </div>
+            <span class="text-base shrink-0">${isSelected ? "💌" : "💬"}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    // --- 5. XÓA KẾT BẠN & CHẶN / BỎ CHẶN ---
+    window.handleUnfriendCurrent = async function() {
+      if (!state.currentUser || !state.activeChatUid) return;
+      const partner = state.friendsMap.get(state.activeChatUid);
+      const name = partner?.username || "người này";
+      try {
+        await remove(ref(db, `app_nhantin_friends/${state.currentUser.uid}/${state.activeChatUid}`));
+        await remove(ref(db, `app_nhantin_friends/${state.activeChatUid}/${state.currentUser.uid}`));
+        closeActiveChat(`Đã xóa kết bạn với ${name}.`);
+        showToast(`Đã xóa kết bạn với ${name} 💔`, "info");
+      } catch (e) {
+        showToast("Không thể xóa kết bạn lúc này.", "error");
+      }
+    };
+
+    window.handleToggleBlockCurrent = async function() {
+      if (!state.currentUser || !state.activeChatUid) return;
+      const targetUid = state.activeChatUid;
+      if (state.blockedByMe.has(targetUid)) {
+        await unblockUserByUid(targetUid);
+      } else {
+        try {
+          await set(ref(db, `app_nhantin_blocks/${state.currentUser.uid}/${targetUid}`), true);
+          await remove(ref(db, `app_nhantin_friends/${state.currentUser.uid}/${targetUid}`));
+          await remove(ref(db, `app_nhantin_friends/${targetUid}/${state.currentUser.uid}`));
+          updateBlockBannerUI();
+          showToast("Đã chặn tin nhắn & cuộc gọi từ người này 🚫", "info");
+        } catch (e) {
+          showToast("Không thể chặn người dùng.", "error");
+        }
+      }
+    };
+
+    window.unblockUserByUid = async function(targetUid) {
+      if (!state.currentUser) return;
+      try {
+        await remove(ref(db, `app_nhantin_blocks/${state.currentUser.uid}/${targetUid}`));
+        updateBlockBannerUI();
+        showToast("Đã bỏ chặn người dùng này 🔓", "success");
+      } catch (e) {}
+    };
+
+    function updateBlockBannerUI() {
+      const banner = document.getElementById("blockNoticeBanner");
+      const textEl = document.getElementById("blockNoticeText");
+      const unblockBtn = document.getElementById("unblockInlineBtn");
+      const msgInput = document.getElementById("messageInput");
+      const sendBtn = document.getElementById("sendTextBtn");
+      const imgBtn = document.getElementById("pickImageBtn");
+      const docBtn = document.getElementById("pickDocBtn");
+      const voiceBtn = document.getElementById("voiceRecordBtn");
+      const callBtn = document.getElementById("audioCallBtn");
+      const vidBtn = document.getElementById("videoCallBtn");
+
+      if (!state.activeChatUid) return;
+      const iBlocked = state.blockedByMe.has(state.activeChatUid);
+      const theyBlocked = state.blockedMe.has(state.activeChatUid);
+      const locked = iBlocked || theyBlocked;
+
+      if (locked) {
+        banner.classList.remove("hidden");
+        if (iBlocked) {
+          textEl.textContent = "🚫 Bạn đã chặn tin nhắn & cuộc gọi của người này.";
+          unblockBtn.classList.remove("hidden");
+        } else {
+          textEl.textContent = "🚫 Bạn hiện không thể gửi tin nhắn hoặc gọi cho người này.";
+          unblockBtn.classList.add("hidden");
+        }
+      } else {
+        banner.classList.add("hidden");
+      }
+
+      [msgInput, sendBtn, imgBtn, docBtn, voiceBtn, callBtn, vidBtn].forEach(el => {
+        if (!el) return;
+        el.disabled = locked;
+        el.classList.toggle("opacity-45", locked);
+        el.classList.toggle("pointer-events-none", locked);
+      });
+    }
+
+    // --- 6. NHẮN TIN THỜI GIAN THỰC (CHỮ, EMOJI, ẢNH, FILE, GHI ÂM) ---
+    window.openChatWith = function(friendUid) {
+      if (!state.currentUser) return;
+      if (!state.friendsMap.has(friendUid) && !state.blockedByMe.has(friendUid)) {
+        return showToast("Hai bạn cần đồng ý kết bạn trước khi nhắn tin!", "error");
+      }
+
+      state.activeChatUid = friendUid;
+      document.getElementById("emptyChatState").classList.add("hidden");
+      document.getElementById("activeChatBox").classList.remove("hidden");
+      document.getElementById("activeChatBox").classList.add("flex");
+
+      if (window.innerWidth < 768) {
+        document.getElementById("sidebarPanel").classList.add("hidden");
+        document.getElementById("chatPanel").classList.remove("hidden");
+        document.getElementById("chatPanel").classList.add("flex");
+      }
+
+      updateActiveChatHeaderStatus();
+      updateBlockBannerUI();
+      renderFriendsList();
+
+      if (state.messagesUnsub) {
+        state.messagesUnsub();
+        state.messagesUnsub = null;
+      }
+
+      const chatId = makeChatId(state.currentUser.uid, friendUid);
+      const messagesRef = ref(db, `app_nhantin_messages/${chatId}`);
+      const listEl = document.getElementById("messagesList");
+      listEl.innerHTML = "";
+
+      state.messagesUnsub = onValue(messagesRef, (snap) => {
+        const items = [];
+        if (snap.exists()) {
+          snap.forEach((child) => {
+            items.push({ id: child.key, ...child.val() });
+          });
+        }
+        items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        renderMessages(items);
+      });
+    };
+
+    function closeActiveChat(reasonText = "") {
+      if (state.messagesUnsub) {
+        state.messagesUnsub();
+        state.messagesUnsub = null;
+      }
+      state.activeChatUid = null;
+      document.getElementById("activeChatBox").classList.add("hidden");
+      document.getElementById("activeChatBox").classList.remove("flex");
+      document.getElementById("emptyChatState").classList.remove("hidden");
+      if (reasonText) {
+        document.getElementById("emptyChatState").querySelector("p").textContent = reasonText;
+      }
+      backToSidebarMobile();
+      renderFriendsList();
+    }
+
+    window.backToSidebarMobile = function() {
+      if (window.innerWidth < 768) {
+        document.getElementById("chatPanel").classList.add("hidden");
+        document.getElementById("chatPanel").classList.remove("flex");
+        document.getElementById("sidebarPanel").classList.remove("hidden");
+      }
+    };
+
+    function updateActiveChatHeaderStatus() {
+      if (!state.activeChatUid) return;
+      const f = state.friendsMap.get(state.activeChatUid) || state.allUsersMap.get(state.activeChatUid);
+      if (!f) return;
+      document.getElementById("chatPartnerAvatar").textContent = getAvatarInitials(f.username);
+      document.getElementById("chatPartnerName").textContent = f.username;
+      document.getElementById("chatPartnerSub").textContent = f.phone ? `${f.phone} • ${f.online ? "Đang hoạt động" : "Ngoại tuyến"}` : (f.online ? "Đang hoạt động" : "Ngoại tuyến");
+      const dot = document.getElementById("chatPartnerOnlineDot");
+      dot.className = `w-2.5 h-2.5 rounded-full shrink-0 ${f.online ? "bg-emerald-400" : "bg-slate-300"}`;
+    }
+
+    window.insertEmoji = function(emoji) {
+      const input = document.getElementById("messageInput");
+      input.value = (input.value || "") + emoji;
+      input.focus();
+    };
+
+    async function pushMessageRecord(payload) {
+      if (!state.currentUser || !state.activeChatUid) return;
+      const targetUid = state.activeChatUid;
+      if (state.blockedByMe.has(targetUid) || state.blockedMe.has(targetUid)) {
+        return showToast("Tin nhắn bị chặn!", "error");
+      }
+      if (!state.friendsMap.has(targetUid)) {
+        return showToast("Hai bạn chưa là bạn bè!", "error");
+      }
+
+      const chatId = makeChatId(state.currentUser.uid, targetUid);
+      const now = Date.now();
+      const msgData = {
+        senderUid: state.currentUser.uid,
+        senderName: state.currentUser.username,
+        receiverUid: targetUid,
+        createdAt: now,
+        ...payload
+      };
+
+      await push(ref(db, `app_nhantin_messages/${chatId}`), msgData);
+
+      const preview = payload.type === "image"
+        ? "🖼️ Đã gửi một hình ảnh"
+        : payload.type === "file"
+          ? `📎 Đã gửi tệp: ${payload.fileName || "Tài liệu"}`
+          : payload.type === "audio"
+            ? "🎤 Đã gửi một tin nhắn thoại"
+            : (payload.text || "Tin nhắn mới");
+
+      await push(ref(db, `app_nhantin_inbox_alerts/${targetUid}`), {
+        fromUid: state.currentUser.uid,
+        fromName: state.currentUser.username,
+        preview,
+        createdAt: now
+      });
+    }
+
+    window.handleSendTextMessage = async function(e) {
+      e.preventDefault();
+      const input = document.getElementById("messageInput");
+      const text = input.value.trim();
+      if (!text || !state.activeChatUid) return;
+      input.value = "";
+      await pushMessageRecord({ type: "text", text });
+    };
+
+    window.handleImageSelected = async function(e) {
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if (!file || !state.activeChatUid) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = async () => {
+          const maxDim = 720;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.72);
+          await pushMessageRecord({
+            type: "image",
+            imageData: compressedDataUrl,
+            fileName: file.name
+          });
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.handleDocSelected = async function(e) {
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if (!file || !state.activeChatUid) return;
+
+      if (file.size > 2.5 * 1024 * 1024) {
+        return showToast("Vui lòng chọn tệp tin nhỏ hơn 2.5MB để gửi mượt mà!", "error");
+      }
+
+      const reader = new FileReader();
+      reader.onload = async () => {
+        await pushMessageRecord({
+          type: "file",
+          fileData: reader.result,
+          fileName: file.name,
+          fileSize: formatBytes(file.size)
+        });
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.toggleVoiceRecording = async function() {
+      const btn = document.getElementById("voiceRecordBtn");
+      if (!state.activeChatUid) return;
+
+      if (!state.isRecordingVoice) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          state.audioChunks = [];
+          const recorder = new MediaRecorder(stream);
+          recorder.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) state.audioChunks.push(ev.data);
+          };
+          recorder.onstop = async () => {
+            stream.getTracks().forEach(t => t.stop());
+            const blob = new Blob(state.audioChunks, { type: recorder.mimeType || "audio/webm" });
+            if (blob.size > 1500) {
+              const reader = new FileReader();
+              reader.onloadend = async () => {
+                await pushMessageRecord({
+                  type: "audio",
+                  audioData: reader.result
+                });
+              };
+              reader.readAsDataURL(blob);
+            }
+          };
+          recorder.start();
+          state.mediaRecorder = recorder;
+          state.isRecordingVoice = true;
+          btn.className = "w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-rose-500 text-white flex items-center justify-center text-base shrink-0 animate-pulse";
+          btn.title = "Bấm lần nữa để gửi ghi âm";
+          showToast("Đang ghi âm... Bấm lại nút 🎤 để gửi!", "info");
+        } catch (err) {
+          showToast("Không bật được micro để ghi âm!", "error");
+        }
+      } else {
+        state.isRecordingVoice = false;
+        btn.className = "w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-700 flex items-center justify-center text-base shrink-0 transition active:scale-90";
+        btn.title = "Ghi âm giọng nói";
+        if (state.mediaRecorder && state.mediaRecorder.state !== "inactive") {
+          state.mediaRecorder.stop();
+        }
+      }
+    };
+
+    function renderMessages(messages) {
+      const listEl = document.getElementById("messagesList");
+      if (!state.currentUser) return;
+
+      if (messages.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-8 text-xs font-bold text-purple-400">Hãy gửi lời chào đầu tiên thật dễ thương nào! 💕</div>`;
+        return;
+      }
+
+      listEl.innerHTML = messages.map((m) => {
+        const isMe = m.senderUid === state.currentUser.uid;
+        const timeStr = formatTime(m.createdAt);
+        let bodyHtml = "";
+
+        if (m.type === "image" && m.imageData) {
+          bodyHtml = `<img src="${m.imageData}" alt="Ảnh gửi" class="max-w-[220px] sm:max-w-[260px] rounded-2xl border-2 border-white/70 shadow cursor-pointer" onclick="window.open(this.src, '_blank')" />`;
+        } else if (m.type === "file" && m.fileData) {
+          bodyHtml = `
+            <a href="${m.fileData}" download="${escapeHtml(m.fileName || "tep-tin")}"
+              class="flex items-center gap-2.5 px-3 py-2 rounded-2xl ${isMe ? "bg-white/20 text-white" : "bg-pink-50 text-purple-900"} border border-white/40">
+              <span class="text-xl">📄</span>
+              <div class="min-w-0">
+                <p class="text-xs font-extrabold truncate max-w-[170px]">${escapeHtml(m.fileName || "Tệp đính kèm")}</p>
+                <p class="text-[10px] opacity-80">${escapeHtml(m.fileSize || "Tải xuống")}</p>
+              </div>
+            </a>
+          `;
+        } else if (m.type === "audio" && m.audioData) {
+          bodyHtml = `
+            <div class="flex items-center gap-2">
+              <span class="text-sm">🎤</span>
+              <audio controls src="${m.audioData}" class="h-8 max-w-[210px]"></audio>
+            </div>
+          `;
+        } else {
+          bodyHtml = `<p class="text-xs sm:text-sm font-bold whitespace-pre-wrap break-words leading-relaxed">${escapeHtml(m.text || "")}</p>`;
+        }
+
+        return `
+          <div class="flex flex-col ${isMe ? "items-end" : "items-start"} msg-pop">
+            <div class="max-w-[80%] sm:max-w-[68%] px-3.5 py-2.5 rounded-3xl ${isMe ? "bubble-me" : "bubble-them"}">
+              ${bodyHtml}
+            </div>
+            <span class="text-[10px] font-bold text-purple-400 mt-1 px-1">${timeStr}</span>
+          </div>
+        `;
+      }).join("");
+
+      listEl.scrollTop = listEl.scrollHeight;
+    }
+
+    // --- 7. GỌI THOẠI & GỌI VIDEO 2 CHIỀU WEBRTC (STUN + TURN) ---
+    const callRtcConfig = {
+      iceServers: [
+        { urls: "stun:stun.l.google.com:19302" },
+        { urls: "stun:stun1.l.google.com:19302" },
+        {
+          urls: [
+            "turn:openrelay.metered.ca:80",
+            "turn:openrelay.metered.ca:443",
+            "turn:openrelay.metered.ca:443?transport=tcp"
+          ],
+          username: "openrelayproject",
+          credential: "openrelayproject"
+        }
+      ]
+    };
+
+    async function acquireCallMedia(kind, facingMode = "user") {
+      try {
+        return await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+          video: kind === "video" ? { facingMode } : false
+        });
+      } catch (err) {
+        // Nếu gọi video nhưng thiết bị không mở được camera thì thử bật audio
+        if (kind === "video") {
+          return await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+            video: false
+          });
+        }
+        throw err;
+      }
+    }
+
+    function createCallPeerConnection(targetUid, callId) {
+      const pc = new RTCPeerConnection(callRtcConfig);
+      state.call.pc = pc;
+      state.call.iceQueue = [];
+
+      if (state.call.localStream) {
+        state.call.localStream.getTracks().forEach(track => {
+          pc.addTrack(track, state.call.localStream);
+        });
+      }
+
+      pc.ontrack = (event) => {
+        const stream = (event.streams && event.streams[0]) ? event.streams[0] : new MediaStream([event.track]);
+        const remoteAudio = document.getElementById("remoteCallAudio");
+        remoteAudio.srcObject = stream;
+        remoteAudio.muted = false;
+        remoteAudio.play().catch(() => {});
+
+        if (state.call.kind === "video") {
+          const remoteVideo = document.getElementById("remoteVideoEl");
+          remoteVideo.srcObject = stream;
+          remoteVideo.play().catch(() => {});
+        }
+      };
+
+      const myIcePath = `app_nhantin_call_ice/${callId}/${state.currentUser.uid}`;
+      const peerIcePath = `app_nhantin_call_ice/${callId}/${targetUid}`;
+
+      pc.onicecandidate = (e) => {
+        if (e.candidate) {
+          push(ref(db, myIcePath), e.candidate.toJSON()).catch(() => {});
+        }
+      };
+
+      state.call.iceUnsub = onChildAdded(ref(db, peerIcePath), async (snap) => {
+        const cand = snap.val();
+        if (!cand) return;
+        if (pc.remoteDescription && pc.remoteDescription.type) {
+          await pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+        } else {
+          state.call.iceQueue.push(cand);
+        }
+      });
+
+      pc.onconnectionstatechange = () => {
+        if (pc.connectionState === "connected") {
+          document.getElementById("callStatusLabel").textContent = state.call.kind === "video" ? "📹 Đang gọi video trực tiếp" : "📞 Đang trò chuyện thoại trực tiếp";
+          startCallTimer();
+        } else if (pc.connectionState === "failed") {
+          hangUpCall(false);
+        }
+      };
+
+      return pc;
+    }
+
+    window.startCall = async function(kind = "audio") {
+      if (!state.currentUser || !state.activeChatUid) return;
+      const targetUid = state.activeChatUid;
+      if (state.blockedByMe.has(targetUid) || state.blockedMe.has(targetUid)) {
+        return showToast("Không thể gọi cho người này do bị chặn.", "error");
+      }
+      if (state.call.active) {
+        return showToast("Đang trong một cuộc gọi khác!", "error");
+      }
+
+      const partner = state.friendsMap.get(targetUid) || state.allUsersMap.get(targetUid);
+      const peerName = partner?.username || "Bạn bè";
+
+      try {
+        const stream = await acquireCallMedia(kind, state.call.facingMode);
+        const callId = "call_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+
+        state.call.active = true;
+        state.call.accepted = false;
+        state.call.callId = callId;
+        state.call.peerUid = targetUid;
+        state.call.peerName = peerName;
+        state.call.kind = kind;
+        state.call.isCaller = true;
+        state.call.localStream = stream;
+        state.call.micEnabled = true;
+        state.call.camEnabled = true;
+
+        openCallOverlayUI({
+          peerName,
+          kind,
+          isIncoming: false,
+          statusText: kind === "video" ? "Đang gọi video..." : "Đang đổ chuông gọi..."
+        });
+
+        const pc = createCallPeerConnection(targetUid, callId);
+        const offer = await pc.createOffer({
+          offerToReceiveAudio: true,
+          offerToReceiveVideo: kind === "video"
+        });
+        await pc.setLocalDescription(offer);
+
+        const callPayload = {
+          callId,
+          fromUid: state.currentUser.uid,
+          fromName: state.currentUser.username,
+          toUid: targetUid,
+          kind,
+          status: "ringing",
+          offer: { type: offer.type, sdp: offer.sdp },
+          createdAt: Date.now()
+        };
+
+        await set(ref(db, `app_nhantin_calls_incoming/${targetUid}`), callPayload);
+        await set(ref(db, `app_nhantin_call_sessions/${callId}`), callPayload);
+
+        state.call.callRefUnsub = onValue(ref(db, `app_nhantin_call_sessions/${callId}`), async (snap) => {
+          if (!snap.exists()) {
+            cleanupCallResources(false);
+            return;
+          }
+          const sess = snap.val();
+          if (sess.status === "rejected" || sess.status === "ended") {
+            showToast(sess.status === "rejected" ? `${peerName} đã từ chối cuộc gọi.` : "Cuộc gọi đã kết thúc.", "info");
+            cleanupCallResources(false);
+            return;
+          }
+          if (sess.status === "accepted" && sess.answer && pc.signalingState === "have-local-offer") {
+            state.call.accepted = true;
+            await pc.setRemoteDescription(new RTCSessionDescription(sess.answer));
+            while (state.call.iceQueue.length) {
+              await pc.addIceCandidate(new RTCIceCandidate(state.call.iceQueue.shift())).catch(() => {});
+            }
+            document.getElementById("callStatusLabel").textContent = "Đã kết nối! Đang trò chuyện...";
+            startCallTimer();
+          }
+        });
+      } catch (err) {
+        cleanupCallResources(false);
+        showToast(kind === "video" ? "Không mở được Micro/Camera để gọi video!" : "Không mở được Micro để gọi thoại!", "error");
+      }
+    };
+
+    function showIncomingCallUI(callData) {
+      state.call.active = true;
+      state.call.accepted = false;
+      state.call.callId = callData.callId;
+      state.call.peerUid = callData.fromUid;
+      state.call.peerName = callData.fromName || "Bạn bè";
+      state.call.kind = callData.kind || "audio";
+      state.call.isCaller = false;
+      state.call.pendingOffer = callData.offer;
+
+      openCallOverlayUI({
+        peerName: state.call.peerName,
+        kind: state.call.kind,
+        isIncoming: true,
+        statusText: state.call.kind === "video" ? "📹 Đang gọi video cho bạn..." : "📞 Đang gọi thoại cho bạn..."
+      });
+    }
+
+    window.acceptIncomingCall = async function() {
+      if (!state.call.active || !state.call.callId || !state.call.pendingOffer || !state.currentUser) return;
+
+      const currentCallId = state.call.callId;
+      const currentPeerUid = state.call.peerUid;
+      const currentKind = state.call.kind;
+      const currentOffer = state.call.pendingOffer;
+
+      // Đánh dấu đã bấm nghe máy ngay để không bị hủy nhầm khi xóa incoming ref
+      state.call.accepted = true;
+
+      try {
+        const stream = await acquireCallMedia(currentKind, state.call.facingMode);
+        state.call.localStream = stream;
+        state.call.micEnabled = true;
+        state.call.camEnabled = stream.getVideoTracks().length > 0;
+
+        document.getElementById("incomingCallControls").classList.add("hidden");
+        document.getElementById("activeCallControls").classList.remove("hidden");
+        document.getElementById("callStatusLabel").textContent = "Đang kết nối...";
+
+        if (currentKind === "video") {
+          document.getElementById("videoStage").classList.remove("hidden");
+          document.getElementById("audioCallStage").classList.add("hidden");
+          document.getElementById("localVideoEl").srcObject = stream;
+          document.getElementById("localVideoEl").play().catch(() => {});
+          document.getElementById("toggleCamCallBtn").classList.remove("hidden");
+          document.getElementById("switchCamCallBtn").classList.remove("hidden");
+        }
+
+        const pc = createCallPeerConnection(currentPeerUid, currentCallId);
+        await pc.setRemoteDescription(new RTCSessionDescription(currentOffer));
+
+        while (state.call.iceQueue.length > 0) {
+          const queued = state.call.iceQueue.shift();
+          if (queued) {
+            await pc.addIceCandidate(new RTCIceCandidate(queued)).catch(() => {});
+          }
+        }
+
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+
+        await update(ref(db, `app_nhantin_call_sessions/${currentCallId}`), {
+          status: "accepted",
+          answer: { type: answer.type, sdp: answer.sdp }
+        });
+        await remove(ref(db, `app_nhantin_calls_incoming/${state.currentUser.uid}`)).catch(() => {});
+
+        state.call.callRefUnsub = onValue(ref(db, `app_nhantin_call_sessions/${currentCallId}`), (snap) => {
+          if (!snap.exists() || snap.val()?.status === "ended") {
+            cleanupCallResources(false);
+          }
+        });
+
+        startCallTimer();
+      } catch (err) {
+        console.error("acceptIncomingCall error:", err);
+        await rejectIncomingCall();
+        showToast("Không thể bật Micro/Camera để nghe máy!", "error");
+      }
+    };
+
+    window.rejectIncomingCall = async function() {
+      if (state.call.callId) {
+        await update(ref(db, `app_nhantin_call_sessions/${state.call.callId}`), { status: "rejected" }).catch(() => {});
+      }
+      if (state.currentUser) {
+        await remove(ref(db, `app_nhantin_calls_incoming/${state.currentUser.uid}`)).catch(() => {});
+      }
+      cleanupCallResources(false);
+    };
+
+    window.hangUpCall = async function(notifyPeer = true) {
+      if (notifyPeer && state.call.callId) {
+        await update(ref(db, `app_nhantin_call_sessions/${state.call.callId}`), { status: "ended" }).catch(() => {});
+      }
+      if (notifyPeer && state.call.peerUid) {
+        await remove(ref(db, `app_nhantin_calls_incoming/${state.call.peerUid}`)).catch(() => {});
+      }
+      if (notifyPeer && state.currentUser) {
+        await remove(ref(db, `app_nhantin_calls_incoming/${state.currentUser.uid}`)).catch(() => {});
+      }
+      cleanupCallResources(true);
+    };
+
+    window.toggleCallMic = function() {
+      if (!state.call.localStream) return;
+      state.call.micEnabled = !state.call.micEnabled;
+      state.call.localStream.getAudioTracks().forEach(t => t.enabled = state.call.micEnabled);
+      document.getElementById("toggleMuteCallBtn").textContent = state.call.micEnabled ? "🎤 Mic: Bật" : "🔇 Mic: Tắt";
+    };
+
+    window.toggleCallCamera = function() {
+      if (!state.call.localStream) return;
+      state.call.camEnabled = !state.call.camEnabled;
+      state.call.localStream.getVideoTracks().forEach(t => t.enabled = state.call.camEnabled);
+      document.getElementById("toggleCamCallBtn").textContent = state.call.camEnabled ? "📹 Cam: Bật" : "📷 Cam: Tắt";
+    };
+
+    window.switchCallCameraFacing = async function() {
+      if (state.call.kind !== "video" || !state.call.pc) return;
+      state.call.facingMode = state.call.facingMode === "user" ? "environment" : "user";
+      try {
+        const newVideoStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: state.call.facingMode },
+          audio: false
+        });
+        const newVideoTrack = newVideoStream.getVideoTracks()[0];
+        const sender = state.call.pc.getSenders().find(s => s.track && s.track.kind === "video");
+        if (sender && newVideoTrack) {
+          await sender.replaceTrack(newVideoTrack);
+        }
+        if (state.call.localStream) {
+          state.call.localStream.getVideoTracks().forEach(t => t.stop());
+          state.call.localStream.removeTrack(state.call.localStream.getVideoTracks()[0] || null);
+          state.call.localStream.addTrack(newVideoTrack);
+          document.getElementById("localVideoEl").srcObject = state.call.localStream;
+        }
+      } catch (e) {
+        showToast("Không đổi được camera trên thiết bị này.", "error");
+      }
+    };
+
+    function openCallOverlayUI({ peerName, kind, isIncoming, statusText }) {
+      document.getElementById("callOverlay").classList.remove("hidden");
+      document.getElementById("callPeerName").textContent = peerName;
+      document.getElementById("callStatusLabel").textContent = statusText;
+      document.getElementById("callTimerLabel").classList.add("hidden");
+      document.getElementById("callAvatarCircle").textContent = kind === "video" ? "📹" : "📞";
+
+      const showVid = kind === "video" && !isIncoming;
+      document.getElementById("videoStage").classList.toggle("hidden", !showVid);
+      document.getElementById("audioCallStage").classList.toggle("hidden", showVid);
+      document.getElementById("toggleCamCallBtn").classList.toggle("hidden", kind !== "video");
+      document.getElementById("switchCamCallBtn").classList.toggle("hidden", kind !== "video");
+
+      if (showVid && state.call.localStream) {
+        document.getElementById("localVideoEl").srcObject = state.call.localStream;
+      }
+
+      document.getElementById("incomingCallControls").classList.toggle("hidden", !isIncoming);
+      document.getElementById("activeCallControls").classList.toggle("hidden", isIncoming);
+    }
+
+    function startCallTimer() {
+      clearInterval(state.call.timerInterval);
+      state.call.seconds = 0;
+      const timerEl = document.getElementById("callTimerLabel");
+      timerEl.classList.remove("hidden");
+      timerEl.textContent = "00:00";
+      state.call.timerInterval = setInterval(() => {
+        state.call.seconds += 1;
+        const mm = String(Math.floor(state.call.seconds / 60)).padStart(2, "0");
+        const ss = String(state.call.seconds % 60).padStart(2, "0");
+        timerEl.textContent = `${mm}:${ss}`;
+      }, 1000);
+    }
+
+    function cleanupCallResources(showEndedToast = false) {
+      clearInterval(state.call.timerInterval);
+      if (typeof state.call.callRefUnsub === "function") state.call.callRefUnsub();
+      if (typeof state.call.iceUnsub === "function") state.call.iceUnsub();
+      if (state.call.pc) {
+        try { state.call.pc.close(); } catch (e) {}
+      }
+      if (state.call.localStream) {
+        state.call.localStream.getTracks().forEach(t => t.stop());
+      }
+      document.getElementById("localVideoEl").srcObject = null;
+      document.getElementById("remoteVideoEl").srcObject = null;
+      document.getElementById("remoteCallAudio").srcObject = null;
+      document.getElementById("callOverlay").classList.add("hidden");
+
+      state.call = {
+        active: false,
+        accepted: false,
+        callId: null,
+        peerUid: null,
+        peerName: "",
+        kind: "audio",
+        facingMode: "user",
+        isCaller: false,
+        pc: null,
+        localStream: null,
+        iceQueue: [],
+        pendingOffer: null,
+        callRefUnsub: null,
+        iceUnsub: null,
+        timerInterval: null,
+        seconds: 0,
+        micEnabled: true,
+        camEnabled: true
+      };
+
+      if (showEndedToast) showToast("Đã kết thúc cuộc gọi", "info");
+    }
+
+    // --- 8. HÀM TIỆN ÍCH ---
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return "0 B";
+      const k = 1024;
+      const sizes = ["B", "KB", "MB"];
+      const i = Math.min(sizes.length - 1, Math.floor(Math.log(bytes) / Math.log(k)));
+      return `${(bytes / Math.pow(k, i)).toFixed(1)} ${sizes[i]}`;
+    }
+
+    function formatTime(ts) {
+      if (!ts) return "";
+      const d = new Date(ts);
+      return d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+    }
+  </script>
+</body>
+</html>
